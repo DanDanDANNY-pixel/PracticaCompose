@@ -23,6 +23,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,7 +46,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    TextoEstilizado()
+                    PantallaPerfil()
                 }
             }
         }
@@ -87,10 +103,107 @@ fun ConModifier() {
     )
 }
 
+@Composable
+fun Contador() {
+    var cuenta by remember { mutableStateOf(0) }
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("Has pulsado $cuenta veces", fontSize = 20.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { cuenta++ }) {
+                Text("Pulsar")
+            }
+            Button(onClick = { cuenta = 0 }) {
+                Text("Reiniciar")
+            }
+        }
+    }
+}
+
+@Composable
+fun FormularioNombre() {
+    var nombre by remember { mutableStateOf("") }
+
+    Column(modifier = Modifier.padding(16.dp)) {
+        OutlinedTextField(
+            value = nombre,
+            onValueChange = { nombre = it },
+            label = { Text("Escribe tu nombre") }
+        )
+        if (nombre.isNotBlank()) {
+            Text("Hola, $nombre", modifier = Modifier.padding(top = 8.dp))
+        }
+    }
+}
+
+@Composable
+fun FotoPerfil() {
+    Image(
+        painter = painterResource(id = R.drawable.perfil),
+        contentDescription = "Foto de perfil",
+        contentScale = ContentScale.Crop,
+        modifier = Modifier
+            .size(120.dp)
+            .clip(CircleShape)
+    )
+}
+
+@Composable
+fun TarjetaInfo(titulo: String, descripcion: String) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(titulo, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(descripcion)
+        }
+    }
+}
+
+@Composable
+fun ListaMaterias(modifier: Modifier = Modifier) {
+    val materias = listOf(
+        "Programación", "Bases de datos", "Redes", "Matemáticas", "Inglés",
+        "Desarrollo Móvil", "Sistemas Operativos", "Ingeniería de Software",
+        "Inteligencia Artificial", "Seguridad Informática"
+    )
+
+    LazyColumn(modifier = modifier.fillMaxWidth()) {
+        items(materias) { materia ->
+            TarjetaInfo(titulo = materia, descripcion = "Materia del semestre")
+        }
+    }
+}
+
+@Composable
+fun PantallaPerfil() {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        FotoPerfil()
+        Text(
+            text = "Daniela Flo",
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color(0xFF0D6EFD)
+        )
+        FormularioNombre()
+        Contador() // Si quieres, cambia "Pulsar" por "Me gusta" arriba en Contador()
+        ListaMaterias(modifier = Modifier.weight(1f))
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 fun VistaPrevia() {
     MaterialTheme {
-        TextoEstilizado()
+        PantallaPerfil()
     }
 }
